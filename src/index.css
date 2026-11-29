@@ -1,0 +1,34 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palet utama */
+  --color-brand-navy: #013c58;   /* biru tua */
+  --color-brand-ocean: #00537a;  /* biru laut */
+  --color-brand-sky: #a8e8f9;    /* biru muda */
+  --color-brand-lime: #ffd35b;   /* kuning (nama lama dipertahankan) */
+  --color-brand-honey: #ffba42;  /* kuning madu */
+  --color-brand-amber: #f5a201;  /* oranye emas */
+
+  /* Turunan tipis untuk latar dan garis tepi */
+  --color-brand-snow: #f7fcfe;
+  --color-brand-mist: #e8f8fd;
+  --color-brand-ice: #d2f1fb;
+  --color-brand-cream: #fff6db;
+}
+
+/* Gulir halus saat pindah antar bagian (mati otomatis jika perangkat meminta gerakan dikurangi) */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* Tombol dan tautan kuning berubah jadi kuning madu saat disorot */
+a.bg-brand-lime,
+button.bg-brand-lime {
+  transition: background-color 200ms ease;
+}
+a.bg-brand-lime:hover,
+button.bg-brand-lime:hover {
+  background-color: var(--color-brand-honey);
+}

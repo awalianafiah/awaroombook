@@ -1,0 +1,7 @@
+export const rooms = [
+  { id: 1, kode: 'A-101', nama: 'Ruang Kelas A101', gedung: 'Gedung A', lantai: 1, kapasitas: 40, fasilitas: ['AC', 'Proyektor', 'Whiteboard'], status: 'tersedia', deskripsi: 'Ruang kelas reguler dengan pencahayaan baik, cocok untuk perkuliahan dan diskusi kelompok besar.' },
+  { id: 2, kode: 'A-102', nama: 'Ruang Kelas A102', gedung: 'Gedung A', lantai: 1, kapasitas: 30, fasilitas: ['AC', 'Whiteboard'], status: 'digunakan', deskripsi: 'Ruang kelas berukuran sedang untuk kegiatan belajar dan presentasi singkat.' },
+  { id: 3, kode: 'B-201', nama: 'Laboratorium Komputer', gedung: 'Gedung B', lantai: 2, kapasitas: 35, fasilitas: ['AC', 'Proyektor', 'Komputer', 'WiFi'], status: 'tersedia', deskripsi: 'Laboratorium dengan komputer untuk praktikum, pelatihan, dan workshop.' },
+  { id: 4, kode: 'B-202', nama: 'Ruang Seminar', gedung: 'Gedung B', lantai: 2, kapasitas: 80, fasilitas: ['AC', 'Proyektor', 'Sound System'], status: 'tersedia', deskripsi: 'Ruang besar untuk seminar, kuliah umum, dan acara organisasi mahasiswa.' },
+  { id: 5, kode: 'C-301', nama: 'Ruang Diskusi C301', gedung: 'Gedung C', lantai: 3, kapasitas: 15, fasilitas: ['AC', 'Whiteboard', 'WiFi'], status: 'digunakan', deskripsi: 'Ruang kecil yang nyaman untuk diskusi tim dan bimbingan.' },
+]
