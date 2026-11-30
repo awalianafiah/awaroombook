@@ -4,16 +4,16 @@
   /* Palet utama */
   --color-brand-navy: #013c58;   /* biru tua */
   --color-brand-ocean: #00537a;  /* biru laut */
-  --color-brand-sky: #a8e8f9;    /* biru muda */
-  --color-brand-lime: #ffd35b;   /* kuning (nama lama dipertahankan) */
-  --color-brand-honey: #ffba42;  /* kuning madu */
-  --color-brand-amber: #f5a201;  /* oranye emas */
+  --color-brand-sky: #0080ff;    /* biru muda */
+  --color-brand-lime: #ffb423;   /* kuning (nama lama dipertahankan) */
+  --color-brand-honey: #ffb423;  /* kuning madu */
+  --color-brand-amber: #ffb423;  /* oranye emas */
 
   /* Turunan tipis untuk latar dan garis tepi */
   --color-brand-snow: #f7fcfe;
   --color-brand-mist: #e8f8fd;
   --color-brand-ice: #d2f1fb;
-  --color-brand-cream: #fff6db;
+  --color-brand-cream: #edc61e;
 }
 
 /* Gulir halus saat pindah antar bagian (mati otomatis jika perangkat meminta gerakan dikurangi) */

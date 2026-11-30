@@ -37,7 +37,7 @@ export default function AdminLayout() {
       {/* Bilah atas khusus HP */}
       <div className="md:hidden sticky top-0 z-20 bg-brand-navy text-white flex items-center justify-between px-4 py-3">
         <Link to="/" className="font-bold text-lg">
-          Awa<span className="text-brand-lime">RoomBook</span>
+          Room<span className="text-brand-lime">Book</span>
         </Link>
         <button
           onClick={() => setBuka(!buka)}
@@ -49,7 +49,7 @@ export default function AdminLayout() {
       </div>
 
       <aside
-        style={{ background: 'linear-gradient(180deg, #3f86b0 0%, #1e3f55 55%, #142c3c 100%)' }}
+        style={{ background: 'linear-gradient(180deg, #3f86b0 0%, #387197 55%, #125d8f 100%)' }}
         className={`${buka ? 'flex' : 'hidden'} md:flex flex-col gap-6 p-5 text-white md:w-64 md:shrink-0 md:sticky md:top-0 md:h-screen md:overflow-y-auto`}
       >
         <Link to="/" onClick={tutup} className="flex items-center gap-3 px-1">
@@ -58,7 +58,7 @@ export default function AdminLayout() {
           </span>
           <span>
             <span className="block font-bold text-xl leading-tight">
-              Awa<span className="text-brand-lime">RoomBook</span>
+              Room<span className="text-brand-lime">Book</span>
             </span>
             <span className="block text-xs text-blue-100">Panel Admin</span>
           </span>

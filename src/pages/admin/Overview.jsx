@@ -51,7 +51,7 @@ export default function Overview() {
       {/* Banner sambutan */}
       <section
         className="relative overflow-hidden rounded-3xl text-white p-8 md:p-10 flex items-center justify-between gap-4"
-        style={{ background: 'linear-gradient(120deg, #1e3f55 0%, #2d5f80 100%)' }}
+        style={{ background: 'linear-gradient(120deg, #2d78ab 0%, #298ccf 100%)' }}
       >
         <div className="absolute -right-10 -top-16 w-64 h-64 rounded-full bg-brand-sky/20" />
         <div className="absolute right-40 -bottom-24 w-52 h-52 rounded-full border-[16px] border-brand-sky/15" />
@@ -59,7 +59,7 @@ export default function Overview() {
         <div className="relative">
           <h1 className="text-2xl md:text-3xl font-bold">Selamat datang, {sesi.nama}!</h1>
           <p className="mt-2 text-sm md:text-base text-blue-100">
-            Dashboard Admin AwaRoomBook. Kelola ruangan, jadwal, dan pemesanan dari sini.
+            Dashboard Admin RoomBook. Kelola ruangan, jadwal, dan pemesanan dari sini.
           </p>
         </div>
 

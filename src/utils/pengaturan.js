@@ -2,7 +2,7 @@ const KEY = 'awa_pengaturan'
 
 export const bawaan = {
   namaWebsite: 'AwaRoomBook',
-  kontakEmail: 'admin@awaza.com',
+  //kontakEmail: 'admin@awaza.com',
   kontakTelepon: '',
   autoApprove: false,
   maksHariDiMuka: 30,

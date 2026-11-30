@@ -52,7 +52,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-20 bg-brand-navy shadow">
       <div className="px-6 py-3 flex items-center justify-between">
         <Link to="/#home" className="font-bold text-xl text-white">
-          Awa<span className="text-brand-lime">RoomBook</span>
+          Room<span className="text-brand-lime">Book</span>
         </Link>
 
         <nav className="hidden md:flex gap-1">

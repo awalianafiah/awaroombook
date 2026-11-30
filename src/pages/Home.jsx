@@ -334,7 +334,7 @@ export default function Home() {
         {/* ---------- TENTANG KAMI ---------- */}
         <Bagian id="tentang" className="py-16">
           <Muncul>
-            <Judul>Tentang AwaRoomBook</Judul>
+            <Judul>Tentang RoomBook</Judul>
 
             <div className="bg-white rounded-2xl shadow-sm p-6 md:p-8 border-l-4 border-brand-sky">
               <p className="text-gray-700 text-justify leading-relaxed">
@@ -407,7 +407,7 @@ export default function Home() {
         </p>
         {(peng.kontakEmail || peng.kontakTelepon) && (
           <p className="mt-1">
-            Kontak: {[peng.kontakEmail, peng.kontakTelepon].filter(Boolean).join(' • ')}
+            {[peng.kontakEmail, peng.kontakTelepon].filter(Boolean).join(' • ')}
           </p>
         )}
       </footer>

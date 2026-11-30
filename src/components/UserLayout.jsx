@@ -37,7 +37,7 @@ export default function UserLayout() {
       {/* Bilah atas khusus HP */}
       <div className="md:hidden sticky top-0 z-20 bg-brand-navy text-white flex items-center justify-between px-4 py-3">
         <Link to="/" className="font-bold text-lg">
-          Awa<span className="text-brand-lime">RoomBook</span>
+          Room<span className="text-brand-lime">Book</span>
         </Link>
         <button
           onClick={() => setBuka(!buka)}
@@ -57,7 +57,7 @@ export default function UserLayout() {
             <Ikon nama="building" className="w-6 h-6" />
           </span>
           <span className="font-bold text-xl leading-tight">
-            Awa<span className="text-brand-lime">RoomBook</span>
+            Room<span className="text-brand-lime">Book</span>
           </span>
         </Link>
 

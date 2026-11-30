@@ -56,7 +56,7 @@ export default function Overview() {
         <div className="relative">
           <h1 className="text-2xl md:text-3xl font-bold">Selamat datang, {akun.nama}!</h1>
           <p className="mt-2 text-sm md:text-base text-blue-100">
-            Dashboard Pengguna AwaRoomBook. Selamat memesan ruangan!
+            Dashboard Pengguna RoomBook. Selamat memesan ruangan!
           </p>
         </div>
 
