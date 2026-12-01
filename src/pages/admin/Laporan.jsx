@@ -1,28 +1,61 @@
 import { useState } from 'react'
+import Ikon from '../../components/Ikon'
+import HeaderHalaman from '../../components/HeaderHalaman'
+import KartuStat from '../../components/KartuStat'
+import Lencana from '../../components/Lencana'
+import KeadaanKosong from '../../components/KeadaanKosong'
 import { getRooms, getBuildings } from '../../utils/rooms'
 import { getBookings, statusEfektif } from '../../utils/bookings'
 import { namaBulan } from '../../utils/tanggal'
 
 const statusList = ['menunggu', 'disetujui', 'ditolak', 'dibatalkan', 'selesai']
 
-const badge = {
-  menunggu: 'bg-yellow-100 text-yellow-700',
-  disetujui: 'bg-green-100 text-green-700',
-  ditolak: 'bg-red-100 text-red-700',
-  dibatalkan: 'bg-gray-200 text-gray-600',
-  selesai: 'bg-blue-100 text-blue-700',
+// Warna grafik donat. Biru mengikuti tema, sisanya tetap karena membawa arti
+const warnaDonat = {
+  menunggu: '#facc15',
+  disetujui: '#22c55e',
+  ditolak: '#ef4444',
+  dibatalkan: '#9ca3af',
+  selesai: 'var(--tema-biru)',
 }
 
-const warnaBar = {
+const warnaTitik = {
   menunggu: 'bg-yellow-400',
   disetujui: 'bg-green-500',
   ditolak: 'bg-red-500',
   dibatalkan: 'bg-gray-400',
-  selesai: 'bg-blue-500',
+  selesai: 'bg-brand-sky',
 }
 
 const awal = { tahun: '', bulan: '', dari: '', sampai: '', gedung: '', roomId: '', status: '' }
-const input = 'border rounded px-3 py-2 text-sm bg-white w-full'
+
+const inputKelas =
+  'w-full rounded-xl border border-brand-sky/40 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/50'
+
+const KELILING = 2 * Math.PI * 40
+
+function Kolom({ label, children }) {
+  return (
+    <div>
+      <label className="block text-xs font-semibold text-brand-navy mb-1.5">{label}</label>
+      {children}
+    </div>
+  )
+}
+
+function KepalaKartu({ ikon, judul, teks }) {
+  return (
+    <div className="flex items-start gap-3 mb-5">
+      <span className="w-10 h-10 rounded-xl bg-brand-mist text-brand-navy flex items-center justify-center shrink-0">
+        <Ikon nama={ikon} className="w-5 h-5" />
+      </span>
+      <div>
+        <h2 className="font-bold text-brand-navy">{judul}</h2>
+        <p className="text-xs text-gray-600">{teks}</p>
+      </div>
+    </div>
+  )
+}
 
 export default function Laporan() {
   const rooms = getRooms()
@@ -41,6 +74,7 @@ export default function Laporan() {
   const bulanList = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'))
   const ruangPilihan = rooms.filter((r) => !f.gedung || r.gedung === f.gedung)
   const rentangSalah = f.dari && f.sampai && f.dari > f.sampai
+  const filterAktif = Object.values(f).filter(Boolean).length
 
   const hasil = semua
     .filter((b) => {
@@ -58,7 +92,7 @@ export default function Laporan() {
     .sort((a, b) => (b.tanggal + b.mulai).localeCompare(a.tanggal + a.mulai))
 
   const hitung = (s) => hasil.filter((b) => statusEfektif(b) === s).length
-  const maksStatus = Math.max(1, ...statusList.map(hitung))
+  const total = hasil.length
 
   const perRuangan = rooms
     .map((r) => ({ room: r, jumlah: hasil.filter((b) => b.roomId === r.id).length }))
@@ -66,6 +100,27 @@ export default function Laporan() {
     .sort((a, b) => b.jumlah - a.jumlah)
     .slice(0, 8)
   const maksRuangan = Math.max(1, ...perRuangan.map((x) => x.jumlah))
+
+  // Jumlah booking per bulan (dari data yang sudah tersaring)
+  const perBulan = bulanList.map((b, i) => ({
+    label: namaBulan[i].slice(0, 3),
+    jumlah: hasil.filter((x) => x.tanggal.slice(5, 7) === b).length,
+  }))
+  const maksBulan = Math.max(1, ...perBulan.map((x) => x.jumlah))
+
+  // Potongan grafik donat
+  let geser = 0
+  const potongan = statusList.map((s) => {
+    const n = hitung(s)
+    const panjang = total ? (n / total) * KELILING : 0
+    const p = { s, n, panjang, geser }
+    geser += panjang
+    return p
+  })
+
+  const disetujui = hitung('disetujui')
+  const diputuskan = disetujui + hitung('ditolak')
+  const tingkatSetuju = diputuskan ? Math.round((disetujui / diputuskan) * 100) : 0
 
   const namaRuangan = (id) => {
     const r = rooms.find((x) => x.id === id)
@@ -98,98 +153,172 @@ export default function Laporan() {
   }
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold text-gray-800 mb-4">Laporan dan Statistik</h1>
-
-      <div className="bg-white rounded-xl shadow p-5 mb-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <select name="tahun" value={f.tahun} onChange={ubah} className={input}>
-          <option value="">Semua tahun</option>
-          {tahunList.map((t) => <option key={t}>{t}</option>)}
-        </select>
-
-        <select name="bulan" value={f.bulan} onChange={ubah} className={input}>
-          <option value="">Semua bulan</option>
-          {bulanList.map((b, i) => <option key={b} value={b}>{namaBulan[i]}</option>)}
-        </select>
-
-        <input name="dari" type="date" value={f.dari} onChange={ubah} className={input} />
-        <input name="sampai" type="date" value={f.sampai} onChange={ubah} className={input} />
-
-        <select name="gedung" value={f.gedung} onChange={ubah} className={input}>
-          <option value="">Semua gedung</option>
-          {gedung.map((g) => <option key={g.id} value={g.nama}>{g.nama}</option>)}
-        </select>
-
-        <select name="roomId" value={f.roomId} onChange={ubah} className={input}>
-          <option value="">Semua ruangan</option>
-          {ruangPilihan.map((r) => <option key={r.id} value={r.id}>{r.kode} - {r.nama}</option>)}
-        </select>
-
-        <select name="status" value={f.status} onChange={ubah} className={`${input} capitalize`}>
-          <option value="">Semua status</option>
-          {statusList.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
-
+    <div className="space-y-6">
+      <HeaderHalaman
+        judul="Laporan dan Statistik"
+        deskripsi="Analisis pemakaian ruangan, lalu unduh datanya sebagai file CSV."
+        ikon="chart"
+      >
         <button
-          onClick={() => setF(awal)}
-          className="border border-gray-800 text-gray-800 rounded px-3 py-2 text-sm font-semibold"
+          onClick={ekspor}
+          disabled={hasil.length === 0}
+          className="inline-flex items-center gap-2 bg-brand-lime text-brand-navy text-sm font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40"
         >
-          Reset filter
+          <Ikon nama="download" className="w-4 h-4" />
+          Ekspor CSV
         </button>
-      </div>
+      </HeaderHalaman>
 
-      {rentangSalah && (
-        <p className="text-red-500 text-sm mb-4">Tanggal awal tidak boleh lebih besar dari tanggal akhir.</p>
-      )}
-
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
-        <div className="bg-white rounded-xl shadow p-4 text-center">
-          <p className="text-2xl font-bold text-brand-navy">{hasil.length}</p>
-          <p className="text-xs text-gray-500">Total booking</p>
-        </div>
-        {statusList.map((s) => (
-          <div key={s} className="bg-white rounded-xl shadow p-4 text-center">
-            <p className="text-2xl font-bold text-brand-navy">{hitung(s)}</p>
-            <p className="text-xs text-gray-500 capitalize">{s}</p>
+      {/* Filter */}
+      <section className="bg-white rounded-3xl shadow-sm border border-brand-ice p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div className="flex items-center gap-3">
+            <span className="w-10 h-10 rounded-xl bg-brand-mist text-brand-navy flex items-center justify-center">
+              <Ikon nama="filter" className="w-5 h-5" />
+            </span>
+            <div>
+              <h2 className="font-bold text-brand-navy">Filter Laporan</h2>
+              <p className="text-xs text-gray-600">
+                {filterAktif > 0 ? `${filterAktif} filter aktif` : 'Belum ada filter aktif'}
+              </p>
+            </div>
           </div>
-        ))}
-      </div>
+          <button
+            onClick={() => setF(awal)}
+            className="inline-flex items-center gap-2 border border-brand-navy text-brand-navy rounded-xl px-4 py-2 text-sm font-semibold hover:bg-brand-mist transition"
+          >
+            <Ikon nama="refresh" className="w-4 h-4" />
+            Reset filter
+          </button>
+        </div>
 
-      <div className="grid md:grid-cols-2 gap-6 mb-6">
-        <section className="bg-white rounded-xl shadow p-5">
-          <h2 className="font-semibold mb-4">Booking per Status</h2>
-          <div className="space-y-2">
-            {statusList.map((s) => (
-              <div key={s} className="flex items-center gap-2 text-sm">
-                <span className="w-20 capitalize text-gray-600">{s}</span>
-                <div className="flex-1 bg-gray-100 rounded h-4">
-                  <div
-                    className={`h-4 rounded ${warnaBar[s]}`}
-                    style={{ width: `${(hitung(s) / maksStatus) * 100}%` }}
-                  />
-                </div>
-                <span className="w-6 text-right">{hitung(s)}</span>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <Kolom label="Tahun">
+            <select name="tahun" value={f.tahun} onChange={ubah} className={inputKelas}>
+              <option value="">Semua tahun</option>
+              {tahunList.map((t) => <option key={t}>{t}</option>)}
+            </select>
+          </Kolom>
+          <Kolom label="Bulan">
+            <select name="bulan" value={f.bulan} onChange={ubah} className={inputKelas}>
+              <option value="">Semua bulan</option>
+              {bulanList.map((b, i) => <option key={b} value={b}>{namaBulan[i]}</option>)}
+            </select>
+          </Kolom>
+          <Kolom label="Dari tanggal">
+            <input name="dari" type="date" value={f.dari} onChange={ubah} className={inputKelas} />
+          </Kolom>
+          <Kolom label="Sampai tanggal">
+            <input name="sampai" type="date" value={f.sampai} onChange={ubah} className={inputKelas} />
+          </Kolom>
+          <Kolom label="Gedung">
+            <select name="gedung" value={f.gedung} onChange={ubah} className={inputKelas}>
+              <option value="">Semua gedung</option>
+              {gedung.map((g) => <option key={g.id} value={g.nama}>{g.nama}</option>)}
+            </select>
+          </Kolom>
+          <Kolom label="Ruangan">
+            <select name="roomId" value={f.roomId} onChange={ubah} className={inputKelas}>
+              <option value="">Semua ruangan</option>
+              {ruangPilihan.map((r) => <option key={r.id} value={r.id}>{r.kode} - {r.nama}</option>)}
+            </select>
+          </Kolom>
+          <Kolom label="Status">
+            <select name="status" value={f.status} onChange={ubah} className={`${inputKelas} capitalize`}>
+              <option value="">Semua status</option>
+              {statusList.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </Kolom>
+        </div>
+
+        {rentangSalah && (
+          <p className="flex items-center gap-2 text-sm bg-red-100 text-red-700 rounded-xl px-4 py-2.5 mt-4">
+            <Ikon nama="info" className="w-4 h-4 shrink-0" />
+            Tanggal awal tidak boleh lebih besar dari tanggal akhir.
+          </p>
+        )}
+      </section>
+
+      {/* Ringkasan */}
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <KartuStat label="Total booking" nilai={total} warna="bg-brand-navy" ikon="clipboard" />
+        <KartuStat label="Disetujui" nilai={disetujui} warna="bg-green-500" ikon="check" />
+        <KartuStat label="Menunggu" nilai={hitung('menunggu')} warna="bg-brand-lime" ikon="clock" />
+        <KartuStat label="Tingkat persetujuan" nilai={`${tingkatSetuju}%`} warna="bg-brand-sky" ikon="chart" />
+      </section>
+
+      {/* Grafik donat dan ruangan terpopuler */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        <section className="bg-white rounded-3xl shadow-sm border border-brand-ice p-6">
+          <KepalaKartu ikon="chart" judul="Komposisi Status" teks="Perbandingan status dari seluruh booking yang tersaring." />
+
+          <div className="flex flex-wrap items-center justify-center gap-8">
+            <div className="relative w-44 h-44">
+              <svg viewBox="0 0 100 100" className="w-full h-full" role="img" aria-label="Grafik donat status booking">
+                <circle cx="50" cy="50" r="40" fill="none" strokeWidth="14" style={{ stroke: 'var(--tema-es)' }} />
+                {potongan.map(
+                  (p) =>
+                    p.n > 0 && (
+                      <circle
+                        key={p.s}
+                        cx="50"
+                        cy="50"
+                        r="40"
+                        fill="none"
+                        strokeWidth="14"
+                        strokeDasharray={`${p.panjang} ${KELILING - p.panjang}`}
+                        strokeDashoffset={-p.geser}
+                        transform="rotate(-90 50 50)"
+                        style={{ stroke: warnaDonat[p.s] }}
+                      />
+                    )
+                )}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-3xl font-bold text-brand-navy">{total}</p>
+                <p className="text-xs text-gray-600">booking</p>
               </div>
-            ))}
+            </div>
+
+            <ul className="space-y-2.5 text-sm min-w-40">
+              {potongan.map((p) => (
+                <li key={p.s} className="flex items-center gap-3">
+                  <span className={`w-3 h-3 rounded-full ${warnaTitik[p.s]}`} />
+                  <span className="capitalize text-gray-700 flex-1">{p.s}</span>
+                  <span className="font-semibold text-brand-navy">{p.n}</span>
+                  <span className="text-xs text-gray-500 w-10 text-right">
+                    {total ? Math.round((p.n / total) * 100) : 0}%
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
 
-        <section className="bg-white rounded-xl shadow p-5">
-          <h2 className="font-semibold mb-4">Ruangan Paling Sering Dipesan</h2>
+        <section className="bg-white rounded-3xl shadow-sm border border-brand-ice p-6">
+          <KepalaKartu ikon="door" judul="Ruangan Paling Sering Dipesan" teks="Delapan ruangan dengan booking terbanyak." />
+
           {perRuangan.length === 0 ? (
-            <p className="text-sm text-gray-500">Belum ada data.</p>
+            <p className="text-sm text-gray-600 bg-brand-snow rounded-xl px-4 py-6 text-center">
+              Belum ada data pada filter ini.
+            </p>
           ) : (
-            <div className="space-y-2">
-              {perRuangan.map(({ room, jumlah }) => (
-                <div key={room.id} className="flex items-center gap-2 text-sm">
-                  <span className="w-24 truncate text-gray-600">{room.kode}</span>
-                  <div className="flex-1 bg-gray-100 rounded h-4">
+            <div className="space-y-3">
+              {perRuangan.map(({ room, jumlah }, i) => (
+                <div key={room.id} className="flex items-center gap-3 text-sm">
+                  <span className="w-6 h-6 rounded-full bg-brand-mist text-brand-navy text-xs font-bold flex items-center justify-center shrink-0">
+                    {i + 1}
+                  </span>
+                  <span className="w-20 truncate font-semibold text-brand-navy" title={room.nama}>
+                    {room.kode}
+                  </span>
+                  <div className="flex-1 bg-brand-mist rounded-full h-3 overflow-hidden">
                     <div
-                      className="h-4 rounded bg-brand-navy"
+                      className="h-3 rounded-full bg-brand-navy transition-all"
                       style={{ width: `${(jumlah / maksRuangan) * 100}%` }}
                     />
                   </div>
-                  <span className="w-6 text-right">{jumlah}</span>
+                  <span className="w-6 text-right font-semibold text-brand-navy">{jumlah}</span>
                 </div>
               ))}
             </div>
@@ -197,55 +326,74 @@ export default function Laporan() {
         </section>
       </div>
 
-      <div className="flex justify-between items-center mb-3">
-        <h2 className="font-semibold">Detail Booking ({hasil.length})</h2>
-        <button
-          onClick={ekspor}
-          disabled={hasil.length === 0}
-          className="bg-gray-800 text-white px-4 py-2 rounded text-sm disabled:opacity-40"
-        >
-          Ekspor CSV
-        </button>
+      {/* Grafik per bulan */}
+      <section className="bg-white rounded-3xl shadow-sm border border-brand-ice p-6">
+        <KepalaKartu
+          ikon="calendar"
+          judul="Booking per Bulan"
+          teks="Jumlah booking tiap bulan. Pilih tahun di filter agar tidak tercampur antar tahun."
+        />
+        <div className="overflow-x-auto">
+          <div className="min-w-[480px] flex items-end justify-between gap-2 h-44">
+            {perBulan.map((m) => (
+              <div key={m.label} className="flex-1 flex flex-col items-center justify-end h-full">
+                <span className="text-xs font-semibold text-brand-navy mb-1">{m.jumlah || ''}</span>
+                <div
+                  className="w-full max-w-9 rounded-t-lg bg-brand-sky transition-all hover:opacity-80"
+                  style={{ height: `${(m.jumlah / maksBulan) * 100}%`, minHeight: m.jumlah ? '6px' : '3px', opacity: m.jumlah ? 1 : 0.25 }}
+                />
+                <span className="text-[11px] text-gray-600 mt-2">{m.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Detail booking */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="font-bold text-brand-navy">Detail Booking</h2>
+        <span className="bg-brand-mist text-brand-navy text-xs font-semibold px-3 py-1 rounded-full">
+          {hasil.length} data
+        </span>
       </div>
 
-      <div className="bg-white rounded-xl shadow overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-left text-gray-500">
-            <tr>
-              <th className="px-4 py-3">Tanggal</th>
-              <th className="px-4 py-3">Jam</th>
-              <th className="px-4 py-3">Ruangan</th>
-              <th className="px-4 py-3">Pemesan</th>
-              <th className="px-4 py-3">Peserta</th>
-              <th className="px-4 py-3">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {hasil.length === 0 ? (
-              <tr>
-                <td colSpan="6" className="px-4 py-8 text-center text-gray-500">
-                  Tidak ada data yang sesuai dengan filter.
-                </td>
-              </tr>
-            ) : (
-              hasil.map((b) => {
-                const s = statusEfektif(b)
-                return (
-                  <tr key={b.id} className="border-t">
-                    <td className="px-4 py-3 whitespace-nowrap">{b.tanggal}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">{b.mulai} - {b.selesai}</td>
-                    <td className="px-4 py-3">{namaRuangan(b.roomId)}</td>
-                    <td className="px-4 py-3">{b.nama}</td>
-                    <td className="px-4 py-3">{b.peserta}</td>
-                    <td className="px-4 py-3">
-                      <span className={`px-2 py-0.5 rounded text-xs capitalize ${badge[s]}`}>{s}</span>
+      <div className="bg-white rounded-3xl shadow-sm border border-brand-ice overflow-hidden">
+        {hasil.length === 0 ? (
+          <KeadaanKosong
+            ikon="chart"
+            judul="Tidak ada data yang sesuai"
+            teks="Coba longgarkan filter untuk melihat booking lainnya."
+          />
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-brand-mist text-left text-brand-navy">
+                <tr>
+                  <th className="px-5 py-3.5 font-semibold">Tanggal</th>
+                  <th className="px-5 py-3.5 font-semibold">Jam</th>
+                  <th className="px-5 py-3.5 font-semibold">Ruangan</th>
+                  <th className="px-5 py-3.5 font-semibold">Pemesan</th>
+                  <th className="px-5 py-3.5 font-semibold">Peserta</th>
+                  <th className="px-5 py-3.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-brand-ice">
+                {hasil.map((b) => (
+                  <tr key={b.id} className="hover:bg-brand-snow transition">
+                    <td className="px-5 py-3.5 whitespace-nowrap">{b.tanggal}</td>
+                    <td className="px-5 py-3.5 whitespace-nowrap">{b.mulai} - {b.selesai}</td>
+                    <td className="px-5 py-3.5 font-semibold text-brand-navy">{namaRuangan(b.roomId)}</td>
+                    <td className="px-5 py-3.5">{b.nama}</td>
+                    <td className="px-5 py-3.5">{b.peserta}</td>
+                    <td className="px-5 py-3.5">
+                      <Lencana status={statusEfektif(b)} />
                     </td>
                   </tr>
-                )
-              })
-            )}
-          </tbody>
-        </table>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   )

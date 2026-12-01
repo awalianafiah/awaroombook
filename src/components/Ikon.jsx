@@ -137,14 +137,68 @@ const gambar = {
       <circle cx="8" cy="17" r="2" />
     </>
   ),
-  door: (
+    door: (
     <>
       <path d="M6 21V4a1 1 0 011-1h10a1 1 0 011 1v17" />
       <path d="M3 21h18" />
       <circle cx="14.5" cy="12" r="0.8" />
     </>
   ),
+  camera: (
+    <>
+      <path d="M3 8a2 2 0 012-2h2l1.5-2h7L17 6h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+      <circle cx="12" cy="13" r="3.5" />
+    </>
+  ),
+  trash: (
+    <>
+      <path d="M4 7h16M10 11v6M14 11v6" />
+      <path d="M6 7l1 13a1 1 0 001 1h8a1 1 0 001-1l1-13M9 7V4h6v3" />
+    </>
+  ),
+  plus: <path d="M12 5v14M5 12h14" />,
+  filter: <path d="M3 5h18l-7 8v6l-4-2v-4z" />,
+  shield: (
+    <>
+      <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z" />
+      <path d="M9 12l2 2 4-4" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z" />
+      <circle cx="12" cy="10" r="2.5" />
+    </>
+  ),
+  info: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5M12 8v.01" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 4v11M7 11l5 5 5-5" />
+      <path d="M4 20h16" />
+    </>
+  ),
+  chevronleft: <path d="M15 5l-7 7 7 7" />,
+  chevronright: <path d="M9 5l7 7-7 7" />,
+  refresh: (
+    <>
+      <path d="M20 11a8 8 0 00-14.5-4M4 13a8 8 0 0014.5 4" />
+      <path d="M20 4v7h-7M4 20v-7h7" />
+    </>
+  ),
+  image: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="1.8" />
+      <path d="M21 16l-5-5-8 8" />
+    </>
+  ),
 }
+
 
 export default function Ikon({ nama, className = 'w-5 h-5' }) {
   return (

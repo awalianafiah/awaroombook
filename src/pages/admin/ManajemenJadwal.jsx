@@ -1,12 +1,30 @@
 import { useState } from 'react'
+import Ikon from '../../components/Ikon'
+import HeaderHalaman from '../../components/HeaderHalaman'
+import KartuStat from '../../components/KartuStat'
+import KeadaanKosong from '../../components/KeadaanKosong'
 import { getRooms } from '../../utils/rooms'
 import { getJadwal, tambahJadwal, ubahJadwal, hapusJadwal } from '../../utils/bookings'
+import { fmt } from '../../utils/tanggal'
 
 const awal = { roomId: '', tanggal: '', mulai: '', selesai: '', jenis: 'kegiatan', judul: '' }
-const input = 'w-full border rounded px-3 py-2 text-sm bg-white'
+
+const inputKelas =
+  'w-full rounded-xl border border-brand-sky/40 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/50'
 
 const labelJenis = { kegiatan: 'Kegiatan kampus', ditutup: 'Ruangan ditutup' }
 const warnaJenis = { kegiatan: 'bg-blue-100 text-blue-700', ditutup: 'bg-red-100 text-red-700' }
+const garisJenis = { kegiatan: 'bg-brand-sky', ditutup: 'bg-red-500' }
+const ikonJenis = { kegiatan: 'building', ditutup: 'lock' }
+
+function Kolom({ label, children }) {
+  return (
+    <div>
+      <label className="block text-sm font-medium text-gray-700 mb-1.5">{label}</label>
+      {children}
+    </div>
+  )
+}
 
 export default function ManajemenJadwal() {
   const rooms = getRooms()
@@ -39,6 +57,7 @@ export default function ManajemenJadwal() {
     setEditId(j.id)
     setError('')
     setPesan('')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const simpan = () => {
@@ -65,101 +84,206 @@ export default function ManajemenJadwal() {
     .filter((j) => !filter || j.roomId === Number(filter))
     .sort((a, b) => (a.tanggal + a.mulai).localeCompare(b.tanggal + b.mulai))
 
+  const hariIni = fmt(new Date())
+  const mendatang = daftar.filter((j) => j.tanggal >= hariIni).length
+  const hitung = (jenis) => daftar.filter((j) => j.jenis === jenis).length
+
   return (
-    <div>
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-2xl font-bold text-gray-800">Manajemen Jadwal</h1>
+    <div className="space-y-6">
+      <HeaderHalaman
+        judul="Manajemen Jadwal"
+        deskripsi="Atur kegiatan kampus dan penutupan ruangan agar tidak bentrok dengan booking."
+        ikon="clock"
+      >
         <button
           onClick={tambahBaru}
           disabled={rooms.length === 0}
-          className="bg-gray-800 text-white px-4 py-2 rounded text-sm disabled:opacity-40"
+          className="inline-flex items-center gap-2 bg-brand-lime text-brand-navy text-sm font-semibold px-5 py-2.5 rounded-xl hover:opacity-90 transition disabled:opacity-40"
         >
-          + Tambah Jadwal
+          <Ikon nama="plus" className="w-4 h-4" />
+          Tambah Jadwal
         </button>
-      </div>
+      </HeaderHalaman>
 
-      {pesan && <p className="text-sm bg-brand-sky/20 text-brand-navy rounded px-3 py-2 mb-4">{pesan}</p>}
+      {/* Ringkasan */}
+      <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <KartuStat label="Total jadwal" nilai={daftar.length} warna="bg-brand-navy" ikon="calendar" />
+        <KartuStat label="Akan datang" nilai={mendatang} warna="bg-brand-lime" ikon="clock" />
+        <KartuStat label="Kegiatan kampus" nilai={hitung('kegiatan')} warna="bg-brand-sky" ikon="building" />
+        <KartuStat label="Ruangan ditutup" nilai={hitung('ditutup')} warna="bg-red-500" ikon="lock" />
+      </section>
 
+      {pesan && (
+        <p className="flex items-center gap-2 text-sm text-brand-navy bg-brand-sky/15 rounded-2xl px-4 py-3">
+          <Ikon nama="check" className="w-4 h-4 shrink-0" />
+          {pesan}
+        </p>
+      )}
+
+      {/* Form tambah dan edit */}
       {form && (
-        <div className="bg-white rounded-xl shadow p-5 mb-6">
-          <h2 className="font-semibold mb-3">{editId ? 'Edit Jadwal' : 'Tambah Jadwal'}</h2>
-          <div className="grid sm:grid-cols-2 gap-3">
+        <section className="bg-white rounded-3xl shadow-sm border border-brand-ice p-6 md:p-8">
+          <div className="flex items-start gap-3 mb-5">
+            <span className="w-10 h-10 rounded-xl bg-brand-mist text-brand-navy flex items-center justify-center shrink-0">
+              <Ikon nama={editId ? 'edit' : 'plus'} className="w-5 h-5" />
+            </span>
             <div>
-              <label className="block text-sm mb-1">Ruangan</label>
-              <select name="roomId" value={form.roomId} onChange={ubah} className={input}>
+              <h2 className="font-bold text-brand-navy">{editId ? 'Edit Jadwal' : 'Tambah Jadwal'}</h2>
+              <p className="text-xs text-gray-600">
+                Jadwal yang tersimpan akan tampil di kalender dan memblokir booking pada waktu itu.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Kolom label="Ruangan">
+              <select name="roomId" value={form.roomId} onChange={ubah} className={inputKelas}>
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>{r.kode} - {r.nama}</option>
                 ))}
               </select>
-            </div>
-            <div>
-              <label className="block text-sm mb-1">Jenis</label>
-              <select name="jenis" value={form.jenis} onChange={ubah} className={input}>
+            </Kolom>
+            <Kolom label="Jenis">
+              <select name="jenis" value={form.jenis} onChange={ubah} className={inputKelas}>
                 <option value="kegiatan">Kegiatan kampus</option>
                 <option value="ditutup">Ruangan ditutup (tidak bisa dipakai)</option>
               </select>
+            </Kolom>
+            <Kolom label="Tanggal">
+              <input name="tanggal" type="date" value={form.tanggal} onChange={ubah} className={inputKelas} />
+            </Kolom>
+            <div className="grid grid-cols-2 gap-4">
+              <Kolom label="Mulai">
+                <input name="mulai" type="time" value={form.mulai} onChange={ubah} className={inputKelas} />
+              </Kolom>
+              <Kolom label="Selesai">
+                <input name="selesai" type="time" value={form.selesai} onChange={ubah} className={inputKelas} />
+              </Kolom>
             </div>
-            <div>
-              <label className="block text-sm mb-1">Tanggal</label>
-              <input name="tanggal" type="date" value={form.tanggal} onChange={ubah} className={input} />
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-sm mb-1">Mulai</label>
-                <input name="mulai" type="time" value={form.mulai} onChange={ubah} className={input} />
-              </div>
-              <div>
-                <label className="block text-sm mb-1">Selesai</label>
-                <input name="selesai" type="time" value={form.selesai} onChange={ubah} className={input} />
-              </div>
-            </div>
-          </div>
-          <div className="mt-3">
-            <label className="block text-sm mb-1">Judul / keterangan</label>
-            <input name="judul" value={form.judul} onChange={ubah} className={input} placeholder="Contoh: Kuliah umum, Perbaikan AC" />
           </div>
 
-          {error && <p className="text-red-500 text-sm mt-3">{error}</p>}
-          <div className="flex gap-2 mt-4">
-            <button onClick={simpan} className="bg-brand-navy text-white px-5 py-2 rounded text-sm">Simpan</button>
-            <button onClick={() => { setForm(null); setError('') }} className="border px-5 py-2 rounded text-sm">Batal</button>
+          <div className="mt-4">
+            <Kolom label="Judul / keterangan">
+              <input
+                name="judul"
+                value={form.judul}
+                onChange={ubah}
+                className={inputKelas}
+                placeholder="Contoh: Kuliah umum, Perbaikan AC"
+              />
+            </Kolom>
           </div>
-        </div>
+
+          {error && (
+            <p className="flex items-center gap-2 text-sm bg-red-100 text-red-700 rounded-xl px-4 py-2.5 mt-4">
+              <Ikon nama="info" className="w-4 h-4 shrink-0" />
+              {error}
+            </p>
+          )}
+
+          <div className="flex flex-wrap gap-2 mt-5">
+            <button
+              onClick={simpan}
+              className="inline-flex items-center gap-2 bg-brand-navy text-white text-sm font-semibold px-6 py-2.5 rounded-xl hover:opacity-90 transition"
+            >
+              <Ikon nama="check" className="w-4 h-4" />
+              Simpan
+            </button>
+            <button
+              onClick={() => { setForm(null); setError('') }}
+              className="border border-gray-300 text-gray-700 text-sm font-semibold px-6 py-2.5 rounded-xl hover:bg-gray-50 transition"
+            >
+              Batal
+            </button>
+          </div>
+        </section>
       )}
 
-      <select
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        className="border rounded px-3 py-2 text-sm bg-white mb-4"
-      >
-        <option value="">Semua ruangan</option>
-        {rooms.map((r) => (
-          <option key={r.id} value={r.id}>{r.kode} - {r.nama}</option>
-        ))}
-      </select>
+      {/* Filter ruangan */}
+      <section className="bg-white rounded-2xl shadow-sm border border-brand-ice p-3 flex flex-wrap items-center gap-3">
+        <span className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy px-2">
+          <Ikon nama="filter" className="w-4 h-4" />
+          Ruangan
+        </span>
+        <select
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          className="rounded-xl border border-brand-sky/40 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-sky/50"
+        >
+          <option value="">Semua ruangan</option>
+          {rooms.map((r) => (
+            <option key={r.id} value={r.id}>{r.kode} - {r.nama}</option>
+          ))}
+        </select>
+        <span className="md:ml-auto bg-brand-mist text-brand-navy text-xs font-semibold px-3 py-1 rounded-full">
+          {tampil.length} jadwal
+        </span>
+      </section>
 
+      {/* Daftar jadwal */}
       {tampil.length === 0 ? (
-        <div className="bg-white rounded-xl shadow p-8 text-center text-gray-500">
-          Belum ada jadwal kegiatan atau penutupan ruangan.
+        <div className="bg-white rounded-3xl shadow-sm border border-brand-ice">
+          <KeadaanKosong
+            ikon="calendar"
+            judul="Belum ada jadwal"
+            teks="Tambahkan kegiatan kampus atau penutupan ruangan agar tidak bentrok dengan booking."
+          />
         </div>
       ) : (
         <div className="space-y-3">
           {tampil.map((j) => {
             const room = rooms.find((r) => r.id === j.roomId)
+            const lewat = j.tanggal < hariIni
             return (
-              <div key={j.id} className="bg-white rounded-xl shadow p-4 flex flex-wrap justify-between gap-2">
-                <div>
-                  <p className="font-semibold">{j.judul}</p>
-                  <p className="text-sm text-gray-500">
-                    {room ? `${room.kode} - ${room.nama}` : 'Ruangan dihapus'} • {j.tanggal} • {j.mulai} - {j.selesai}
-                  </p>
+              <div
+                key={j.id}
+                className={`relative overflow-hidden bg-white rounded-2xl shadow-sm border border-brand-ice p-4 pl-6 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition ${
+                  lewat ? 'opacity-70' : ''
+                }`}
+              >
+                <span className={`absolute left-0 top-0 bottom-0 w-1.5 ${garisJenis[j.jenis]}`} />
+
+                <div className="flex items-center gap-4 min-w-0">
+                  <span className="w-12 h-12 rounded-xl bg-brand-mist text-brand-navy flex items-center justify-center shrink-0">
+                    <Ikon nama={ikonJenis[j.jenis]} className="w-6 h-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-bold text-brand-navy truncate">{j.judul}</p>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+                      <span className="inline-flex items-center gap-1.5">
+                        <Ikon nama="door" className="w-4 h-4" />
+                        {room ? `${room.kode} - ${room.nama}` : 'Ruangan dihapus'}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Ikon nama="calendar" className="w-4 h-4" />
+                        {j.tanggal}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <Ikon nama="clock" className="w-4 h-4" />
+                        {j.mulai} - {j.selesai}
+                      </span>
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <span className={`px-2 py-1 rounded text-xs font-semibold ${warnaJenis[j.jenis]}`}>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className={`px-3 py-1 rounded-full text-xs font-semibold ${warnaJenis[j.jenis]}`}>
                     {labelJenis[j.jenis]}
                   </span>
-                  <button onClick={() => edit(j)} className="text-brand-navy font-semibold hover:underline">Edit</button>
-                  <button onClick={() => hapus(j)} className="text-red-600 font-semibold hover:underline">Hapus</button>
+                  <button
+                    onClick={() => edit(j)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-navy bg-brand-mist hover:bg-brand-ice px-3 py-2 rounded-xl transition"
+                  >
+                    <Ikon nama="edit" className="w-4 h-4" />
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => hapus(j)}
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-red-600 border border-red-200 hover:bg-red-50 px-3 py-2 rounded-xl transition"
+                  >
+                    <Ikon nama="trash" className="w-4 h-4" />
+                    Hapus
+                  </button>
                 </div>
               </div>
             )

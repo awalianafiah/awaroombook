@@ -151,7 +151,7 @@ export default function Login() {
 
           <p className="text-lg text-blue-100">Selamat datang di</p>
           <h1 className="text-3xl md:text-4xl font-bold">
-            Awa<span className="text-brand-lime">RoomBook</span>
+            Room<span className="text-brand-lime">Book</span>
           </h1>
 
           <p className="hidden md:block mt-4 text-blue-100 leading-relaxed">
